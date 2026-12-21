@@ -29,7 +29,7 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
   <style>
-    * {
+- {
       font-family: 'Chakra Petch', sans-serif !important;
     }
     /* Custom scrollbar */
@@ -242,6 +242,11 @@
           </h2>
           
           <div class="flex items-center gap-2">
+            <!-- ปุ่มเพิ่มข้อมูลคนใหม่ -->
+            <button id="btnAddStaff" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-medium transition shadow-sm">
+              <i class="fa-solid fa-user-plus"></i>
+              <span>เพิ่มบุคลากรใหม่</span>
+            </button>
             <button id="btnExportExcel" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition shadow-sm">
               <i class="fa-solid fa-file-excel"></i>
               <span>ส่งออก Excel</span>
@@ -280,10 +285,12 @@
             <select id="filterHepB" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
               <option value="">ทั้งหมดทุกสถานะ</option>
               <option value="มีภูมิคุ้มกันแล้ว">มีภูมิคุ้มกันแล้ว</option>
+              <option value="ฉีดครบ 3 เข็มแล้ว">ฉีดครบ 3 เข็มแล้ว</option>
               <option value="ไม่มีภูมิ (ต้องรับวัคซีน)">ไม่มีภูมิ (ต้องรับวัคซีน)</option>
               <option value="กำลังรับวัคซีน/มีประวัติฉีด">กำลังรับวัคซีน/มีประวัติฉีด</option>
               <option value="HBsAg Positive (ส่งต่อรักษา)">HBsAg Positive (ส่งต่อรักษา)</option>
               <option value="ยังไม่มีข้อมูล/รอคัดกรอง">ยังไม่มีข้อมูล/รอคัดกรอง</option>
+              <option value="ลาออกแล้ว">ลาออกแล้ว (ไม่นำมาพิจารณา)</option>
             </select>
           </div>
 
@@ -347,7 +354,7 @@
 
   <!-- Detail Modal -->
   <div id="modalDetail" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div>
           <h3 id="detName" class="text-base font-bold text-slate-800">รายละเอียดเจ้าหน้าที่</h3>
@@ -364,6 +371,140 @@
 
       <div class="pt-3 border-t border-slate-100 text-right">
         <button id="btnCloseDetailBtn" class="px-4 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-medium">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add New Staff Modal -->
+  <div id="modalAddStaff" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-user-plus text-teal-600"></i>
+            เพิ่มข้อมูลบุคลากรใหม่
+          </h3>
+          <p class="text-xs text-slate-500">กรอกข้อมูลเจ้าหน้าที่ใหม่เพื่อบันทึกลงฐานข้อมูล Google Sheets</p>
+        </div>
+        <button id="btnCloseAddStaff" class="text-slate-400 hover:text-slate-600">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="py-4 space-y-3 text-xs">
+        <!-- ข้อมูลทั่วไป -->
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
+          <p class="font-bold text-slate-700 text-xs"><i class="fa-solid fa-id-card text-teal-600 mr-1"></i>ข้อมูลพื้นฐาน</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] font-medium text-slate-600 mb-0.5">คำนำหน้า</label>
+              <input type="text" id="addTitle" placeholder="เช่น นาย / นางสาว" class="w-full px-2 py-1.5 border border-slate-300 rounded focus:ring-1 focus:ring-teal-500 bg-white">
+            </div>
+            <div>
+              <label class="block text-[10px] font-medium text-slate-600 mb-0.5">ชื่อ <span class="text-rose-500">*</span></label>
+              <input type="text" id="addFname" placeholder="ชื่อจริง" class="w-full px-2 py-1.5 border border-slate-300 rounded focus:ring-1 focus:ring-teal-500 bg-white">
+            </div>
+            <div>
+              <label class="block text-[10px] font-medium text-slate-600 mb-0.5">นามสกุล <span class="text-rose-500">*</span></label>
+              <input type="text" id="addLname" placeholder="นามสกุล" class="w-full px-2 py-1.5 border border-slate-300 rounded focus:ring-1 focus:ring-teal-500 bg-white">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] font-medium text-slate-600 mb-0.5">HN <span class="text-rose-500">*</span></label>
+              <input type="text" id="addHN" placeholder="เลข HN" class="w-full px-2 py-1.5 border border-slate-300 rounded focus:ring-1 focus:ring-teal-500 bg-white">
+            </div>
+            <div>
+              <label class="block text-[10px] font-medium text-slate-600 mb-0.5">ตำแหน่ง</label>
+              <input type="text" id="addPos" placeholder="เช่น พยาบาลวิชาชีพ" class="w-full px-2 py-1.5 border border-slate-300 rounded focus:ring-1 focus:ring-teal-500 bg-white">
+            </div>
+            <div>
+              <label class="block text-[10px] font-medium text-slate-600 mb-0.5">หน่วยงาน / แผนก</label>
+              <input type="text" id="addUnit" list="deptDatalist" placeholder="เลือกหรือพิมพ์หน่วยงาน" class="w-full px-2 py-1.5 border border-slate-300 rounded focus:ring-1 focus:ring-teal-500 bg-white">
+              <datalist id="deptDatalist"></datalist>
+            </div>
+          </div>
+        </div>
+
+        <!-- ผลเลือดและประวัติ Hep B -->
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
+          <p class="font-bold text-slate-700 text-xs"><i class="fa-solid fa-shield-virus text-teal-600 mr-1"></i>ผลเลือดและประวัติ ไวรัสตับอักเสบบี (ถ้ามี)</p>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] font-medium text-slate-600 mb-0.5">HBsAg</label>
+              <select id="addHbsAg" class="w-full px-2 py-1.5 border border-slate-300 rounded focus:ring-1 focus:ring-teal-500 bg-white">
+                <option value="">- ไม่ระบุ -</option>
+                <option value="Negative">Negative</option>
+                <option value="Positive">Positive</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-medium text-slate-600 mb-0.5">HBsAb</label>
+              <select id="addHbsAb" class="w-full px-2 py-1.5 border border-slate-300 rounded focus:ring-1 focus:ring-teal-500 bg-white">
+                <option value="">- ไม่ระบุ -</option>
+                <option value="Positive">Positive</option>
+                <option value="Negative">Negative</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-medium text-slate-600 mb-0.5">HBcAB</label>
+              <select id="addHbcAb" class="w-full px-2 py-1.5 border border-slate-300 rounded focus:ring-1 focus:ring-teal-500 bg-white">
+                <option value="">- ไม่ระบุ -</option>
+                <option value="Negative">Negative</option>
+                <option value="Positive">Positive</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] font-medium text-slate-600 mb-0.5">Hep B เข็ม 1</label>
+              <input type="text" id="addHepB1" placeholder="วว/ดด/ปปปป" class="w-full px-2 py-1.5 border border-slate-300 rounded focus:ring-1 focus:ring-teal-500 bg-white">
+            </div>
+            <div>
+              <label class="block text-[10px] font-medium text-slate-600 mb-0.5">Hep B เข็ม 2</label>
+              <input type="text" id="addHepB2" placeholder="วว/ดด/ปปปป" class="w-full px-2 py-1.5 border border-slate-300 rounded focus:ring-1 focus:ring-teal-500 bg-white">
+            </div>
+            <div>
+              <label class="block text-[10px] font-medium text-slate-600 mb-0.5">Hep B เข็ม 3</label>
+              <input type="text" id="addHepB3" placeholder="วว/ดด/ปปปป" class="w-full px-2 py-1.5 border border-slate-300 rounded focus:ring-1 focus:ring-teal-500 bg-white">
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] font-medium text-slate-600 mb-0.5">สรุปภูมิ Hep B (หมายเหตุ)</label>
+            <input type="text" id="addHepBSummary" placeholder="เช่น มีภูมิคุ้มกันแล้ว, รอฉีดเข็ม 1" class="w-full px-2 py-1.5 border border-slate-300 rounded focus:ring-1 focus:ring-teal-500 bg-white">
+          </div>
+        </div>
+
+        <!-- ประวัติวัคซีนสุกใส -->
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+          <p class="font-bold text-slate-700 text-xs"><i class="fa-solid fa-viruses text-cyan-600 mr-1"></i>ประวัติวัคซีนสุกใส (ถ้ามี)</p>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-medium text-slate-600 mb-0.5">สุกใส เข็ม 1</label>
+              <input type="text" id="addVar1" placeholder="วว/ดด/ปปปป" class="w-full px-2 py-1.5 border border-slate-300 rounded focus:ring-1 focus:ring-teal-500 bg-white">
+            </div>
+            <div>
+              <label class="block text-[10px] font-medium text-slate-600 mb-0.5">สุกใส เข็ม 2</label>
+              <input type="text" id="addVar2" placeholder="วว/ดด/ปปปป" class="w-full px-2 py-1.5 border border-slate-300 rounded focus:ring-1 focus:ring-teal-500 bg-white">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <input type="password" id="addAdminPassword" placeholder="รหัสผ่านบันทึก..." class="px-2 py-1.5 border border-slate-300 rounded text-xs w-32 focus:ring-1 focus:ring-teal-500">
+            <span id="addSaveStatus" class="text-[11px] font-semibold hidden"></span>
+          </div>
+          <div class="flex gap-2">
+            <button id="btnCloseAddStaffBtn" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-medium">ยกเลิก</button>
+            <button id="btnSubmitNewStaff" onclick="saveNewStaffToSheet()" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-medium inline-flex items-center gap-1">
+              <i class="fa-solid fa-floppy-disk"></i>บันทึกข้อมูลใหม่
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -423,10 +564,21 @@
       const ab = getVal(row, 'HbsAb').toLowerCase();
       const summary = getVal(row, 'สรุปภูมิ Hep B', 'สรุปการได้รับฉีดวัคซีน Hep B');
       const intent = getVal(row, 'ประวัติ Hep B และเจตจำนงค์');
+      const workStatus = getVal(row, 'สถานะการทำงาน', 'สถานะ');
       
       const dose1 = getVal(row, 'Hep B เข็ม 1');
       const dose2 = getVal(row, 'Hep B เข็ม 2');
       const dose3 = getVal(row, 'Hep B เข็ม 3');
+
+      // 0. กลุ่มที่ลาออกแล้ว (ไม่นำมาพิจารณาการรับวัคซีนในรอบต่อไปอีกแล้ว)
+      if (summary.includes('ลาออก') || workStatus.includes('ลาออก')) {
+        return {
+          status: 'ลาออกแล้ว',
+          badge: 'bg-rose-100 text-rose-700 border-rose-300',
+          code: 'resigned',
+          action: 'เจ้าหน้าที่ลาออกแล้ว ไม่นำมาพิจารณาการรับวัคซีนในรอบต่อไป'
+        };
+      }
 
       // 1. กลุ่มติดเชื้อ/ส่งต่อรักษา (HBsAg Positive) ยุติการจัดสรรวัคซีน
       if (ag.includes('positive') || ag === 'pos' || ag === '+') {
@@ -529,6 +681,16 @@
 
     // Classify Varicella status dynamically from row values
     function classifyVaricella(row) {
+      const hepBSummary = getVal(row, 'สรุปภูมิ Hep B', 'สรุปการได้รับฉีดวัคซีน Hep B');
+      const workStatus = getVal(row, 'สถานะการทำงาน', 'สถานะ');
+      if (hepBSummary.includes('ลาออก') || workStatus.includes('ลาออก')) {
+        return {
+          status: 'ลาออกแล้ว',
+          badge: 'bg-rose-100 text-rose-700 border-rose-300',
+          code: 'resigned'
+        };
+      }
+
       const summary = getVal(row, 'สรุปการได้รับฉีดวัคซีนสุกใส (ระบุปีที่ฉีดเข็ม 1) - ข้อมูลจาก Occmed/Plan/IC');
       const note = getVal(row, 'หมายเหตุ(สุกใส)');
       const dose1 = getVal(row, 'สุกใส เข็ม 1');
@@ -651,6 +813,7 @@
         const unit = getVal(row, 'หน่วยงาน', 'แผนก', 'สังกัด') || 'ไม่ระบุหน่วยงาน';
         const position = getVal(row, 'ตำแหน่งสายงาน', 'ตำแหน่ง', 'หน้าที่') || '-';
         const hn = getVal(row, 'HN', 'hn') || '-';
+        const hepBInfo = classifyHepB(row);
 
         return {
           ...row,
@@ -659,8 +822,9 @@
           _unit: unit,
           _pos: position,
           _hn: hn,
-          _hepB: classifyHepB(row),
-          _varicella: classifyVaricella(row)
+          _hepB: hepBInfo,
+          _varicella: classifyVaricella(row),
+          _isResigned: hepBInfo.code === 'resigned'
         };
       });
 
@@ -671,11 +835,18 @@
       const deptSelect = document.getElementById('filterDepartment');
       const currentSelectedDept = deptSelect.value;
       deptSelect.innerHTML = '<option value="">ทั้งหมดทุกหน่วยงาน</option>';
+      const deptDatalist = document.getElementById('deptDatalist');
+      if (deptDatalist) deptDatalist.innerHTML = '';
       departments.forEach(dept => {
         const opt = document.createElement('option');
         opt.value = dept;
         opt.textContent = dept;
         deptSelect.appendChild(opt);
+        if (deptDatalist) {
+          const dlOpt = document.createElement('option');
+          dlOpt.value = dept;
+          deptDatalist.appendChild(dlOpt);
+        }
       });
       if (departments.includes(currentSelectedDept)) {
         deptSelect.value = currentSelectedDept;
@@ -692,6 +863,13 @@
       const varicellaStatus = document.getElementById('filterVaricella').value;
 
       filteredStaffData = rawStaffData.filter(item => {
+        // ไม่นำผู้ที่ลาออกแล้วมาแสดงในรายการติดตามปกติ (จะแสดงเฉพาะเมื่อเลือกตัวกรอง "ลาออกแล้ว")
+        if (hepBStatus === 'ลาออกแล้ว') {
+          if (!item._isResigned) return false;
+        } else {
+          if (item._isResigned) return false;
+        }
+
         const matchSearch = !search || 
           item._fullName.toLowerCase().includes(search) || 
           item._hn.toLowerCase().includes(search) ||
@@ -722,10 +900,12 @@
     }
 
     function updateKPIs() {
-      const total = rawStaffData.length;
-      const immuneCount = rawStaffData.filter(d => d._hepB.code === 'immune').length;
-      const needVaccineCount = rawStaffData.filter(d => d._hepB.code === 'need_vaccine').length;
-      const posCount = rawStaffData.filter(d => d._hepB.code === 'hbsag_positive').length;
+      // คำนวณ KPI เฉพาะบุคลากรที่ยังไม่ลาออก
+      const activeStaffData = rawStaffData.filter(d => !d._isResigned);
+      const total = activeStaffData.length;
+      const immuneCount = activeStaffData.filter(d => d._hepB.code === 'immune').length;
+      const needVaccineCount = activeStaffData.filter(d => d._hepB.code === 'need_vaccine').length;
+      const posCount = activeStaffData.filter(d => d._hepB.code === 'hbsag_positive').length;
 
       document.getElementById('kpiTotalStaff').textContent = total.toLocaleString();
       document.getElementById('kpiHepBImmune').textContent = immuneCount.toLocaleString();
@@ -736,13 +916,16 @@
     }
 
     function renderCharts() {
+      // คำนวณกราฟเฉพาะบุคลากรที่ยังไม่ลาออก
+      const activeStaffData = rawStaffData.filter(d => !d._isResigned);
+
       // 1. Chart Hep B
       const hepBCounts = {
-        immune: rawStaffData.filter(d => d._hepB.code === 'immune').length,
-        need: rawStaffData.filter(d => d._hepB.code === 'need_vaccine').length,
-        progress: rawStaffData.filter(d => d._hepB.code === 'in_progress').length,
-        pos: rawStaffData.filter(d => d._hepB.code === 'hbsag_positive').length,
-        unknown: rawStaffData.filter(d => d._hepB.code === 'unknown').length
+        immune: activeStaffData.filter(d => d._hepB.code === 'immune').length,
+        need: activeStaffData.filter(d => d._hepB.code === 'need_vaccine').length,
+        progress: activeStaffData.filter(d => d._hepB.code === 'in_progress').length,
+        pos: activeStaffData.filter(d => d._hepB.code === 'hbsag_positive').length,
+        unknown: activeStaffData.filter(d => d._hepB.code === 'unknown').length
       };
 
       if (chartHepBInstance) chartHepBInstance.destroy();
@@ -782,9 +965,9 @@
 
       // 2. Chart Varicella
       const varCounts = {
-        immune: rawStaffData.filter(d => d._varicella.code === 'immune').length,
-        vac: rawStaffData.filter(d => d._varicella.code === 'vaccinated').length,
-        unknown: rawStaffData.filter(d => d._varicella.code === 'unknown').length
+        immune: activeStaffData.filter(d => d._varicella.code === 'immune').length,
+        vac: activeStaffData.filter(d => d._varicella.code === 'vaccinated').length,
+        unknown: activeStaffData.filter(d => d._varicella.code === 'unknown').length
       };
 
       if (chartVaricellaInstance) chartVaricellaInstance.destroy();
@@ -824,7 +1007,7 @@
 
       // 3. Top Departments with Unimmunized or Pending screening
       const deptMap = {};
-      rawStaffData.forEach(d => {
+      activeStaffData.forEach(d => {
         if (d._hepB.code === 'need_vaccine' || d._hepB.code === 'unknown') {
           deptMap[d._unit] = (deptMap[d._unit] || 0) + 1;
         }
@@ -1046,17 +1229,39 @@
           <p>• <strong>หัด-คางทูม-หัดเยอรมัน (MMR):</strong> ${mmr}</p>
           <p>• <strong>บาดทะยัก-คอตีบ-ไอกรน (Tdap):</strong> ${tdap}</p>
         </div>
+
+        <!-- กล่องยืนยันการกดลาออก (ซ่อนไว้ก่อนจนกว่าจะกดปุ่มสีแดง) -->
+        <div id="resignConfirmBox" class="hidden mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 space-y-2">
+          <p class="font-bold text-xs flex items-center gap-1.5">
+            <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
+            ยืนยันการเปลี่ยนสถานะเป็น "ลาออก"?
+          </p>
+          <p class="text-[11px] text-rose-700">
+            ระบบจะบันทึกสถานะเป็นลาออก และไม่นำเจ้าหน้าที่ท่านนี้มาพิจารณาการรับวัคซีนในรอบถัดไปอีก (กรุณากรอกรหัสผ่านบันทึกด้านล่างก่อนกดยืนยัน)
+          </p>
+          <div class="flex justify-end gap-2 pt-1">
+            <button onclick="document.getElementById('resignConfirmBox').classList.add('hidden')" class="px-2.5 py-1 rounded-lg bg-white border border-rose-300 text-rose-700 hover:bg-rose-100 text-[11px] font-medium">ยกเลิก</button>
+            <button onclick="resignStaffInSheet()" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-medium inline-flex items-center gap-1">
+              <i class="fa-solid fa-check"></i>ยืนยันลาออก
+            </button>
+          </div>
+        </div>
       `;
 
-      // ปรับปรุงปุ่มด้านล่าง
-      const footerBtn = document.querySelector('.pt-3.border-t.border-slate-100.text-right');
+      // ปรับปรุงปุ่มด้านล่าง (เพิ่มปุ่มสีแดงสำหรับเจ้าหน้าที่ลาออก)
+      const resignBtnHtml = !data._isResigned
+        ? `<button onclick="document.getElementById('resignConfirmBox').classList.remove('hidden')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium inline-flex items-center gap-1" title="ไม่นำมาพิจารณาการรับวัคซีนในรอบต่อไป"><i class="fa-solid fa-user-slash"></i>ลาออก</button>`
+        : '';
+
+      const footerBtn = document.querySelector('#modalDetail .pt-3.border-t.border-slate-100.text-right');
       footerBtn.innerHTML = `
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-2">
            <div class="flex items-center gap-2">
               <input type="password" id="adminPassword" placeholder="รหัสผ่านบันทึก..." class="px-2 py-1 border border-slate-300 rounded text-xs w-28 focus:ring-1 focus:ring-teal-500">
               <span id="saveStatus" class="text-[10px] text-emerald-600 font-semibold hidden"></span>
            </div>
-           <div class="flex gap-2">
+           <div class="flex items-center gap-2">
+              ${resignBtnHtml}
               <button id="btnCloseDetailBtn" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-medium">ปิด</button>
               <button onclick="saveDataToSheet()" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-medium inline-flex items-center gap-1"><i class="fa-solid fa-floppy-disk"></i>บันทึก</button>
            </div>
@@ -1078,6 +1283,168 @@
 
       document.getElementById('modalDetail').classList.remove('hidden');
     };
+
+    // --- ฟังก์ชันบันทึกสถานะ "ลาออก" ไป Google Sheets ผ่าน API ---
+    window.resignStaffInSheet = async function() {
+      const API_URL = "https://script.google.com/macros/s/AKfycbwkkTh-IfRdHdI6C_FFP_yGBtYT5EZRVB4PXAxIlk8Gn-gjLnfPdx0fARN2rFqsSisy/exec";
+      const password = document.getElementById('adminPassword').value;
+      const saveStatus = document.getElementById('saveStatus');
+
+      if (!password) {
+        saveStatus.textContent = "กรุณาใส่รหัสผ่านก่อนกดยืนยันลาออก";
+        saveStatus.classList.remove('hidden', 'text-emerald-600', 'text-amber-500');
+        saveStatus.classList.add('text-rose-600');
+        document.getElementById('adminPassword').focus();
+        return;
+      }
+
+      saveStatus.textContent = "กำลังบันทึกสถานะลาออก...";
+      saveStatus.classList.remove('hidden', 'text-rose-600', 'text-emerald-600');
+      saveStatus.classList.add('text-amber-500');
+
+      const payload = {
+        action: 'resign',
+        password: password,
+        hn: window.currentEditingData._hn
+      };
+
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (result.status === 'success') {
+          saveStatus.textContent = "บันทึกสถานะลาออกสำเร็จ!";
+          saveStatus.classList.remove('text-amber-500');
+          saveStatus.classList.add('text-emerald-600');
+          setTimeout(() => {
+            document.getElementById('modalDetail').classList.add('hidden');
+            loadData();
+          }, 1000);
+        } else {
+          saveStatus.textContent = result.message;
+          saveStatus.classList.remove('text-amber-500');
+          saveStatus.classList.add('text-rose-600');
+        }
+      } catch (e) {
+        saveStatus.textContent = "เชื่อมต่อติดขัด แต่คำสั่งถูกส่งแล้ว";
+        saveStatus.classList.remove('text-amber-500');
+        saveStatus.classList.add('text-rose-600');
+        console.error(e);
+        setTimeout(() => {
+          document.getElementById('modalDetail').classList.add('hidden');
+          loadData();
+        }, 2000);
+      }
+    };
+
+    // --- ฟังก์ชันบันทึกข้อมูลบุคลากรใหม่ไป Google Sheets ผ่าน API ---
+    window.saveNewStaffToSheet = async function() {
+      const API_URL = "https://script.google.com/macros/s/AKfycbwkkTh-IfRdHdI6C_FFP_yGBtYT5EZRVB4PXAxIlk8Gn-gjLnfPdx0fARN2rFqsSisy/exec";
+      const password = document.getElementById('addAdminPassword').value;
+      const addStatus = document.getElementById('addSaveStatus');
+
+      const title = document.getElementById('addTitle').value.trim();
+      const fname = document.getElementById('addFname').value.trim();
+      const lname = document.getElementById('addLname').value.trim();
+      const hn = document.getElementById('addHN').value.trim();
+      const pos = document.getElementById('addPos').value.trim();
+      const unit = document.getElementById('addUnit').value.trim();
+
+      const hbsAg = document.getElementById('addHbsAg').value;
+      const hbsAb = document.getElementById('addHbsAb').value;
+      const hbcAb = document.getElementById('addHbcAb').value;
+
+      const hepB1 = document.getElementById('addHepB1').value.trim();
+      const hepB2 = document.getElementById('addHepB2').value.trim();
+      const hepB3 = document.getElementById('addHepB3').value.trim();
+      const hepB_summary = document.getElementById('addHepBSummary').value.trim();
+      const var1 = document.getElementById('addVar1').value.trim();
+      const var2 = document.getElementById('addVar2').value.trim();
+
+      const showErr = (msg) => {
+        addStatus.textContent = msg;
+        addStatus.classList.remove('hidden', 'text-emerald-600', 'text-amber-500');
+        addStatus.classList.add('text-rose-600');
+      };
+
+      if (!fname || !lname || !hn) {
+        showErr("กรุณากรอก ชื่อ, นามสกุล และ HN ให้ครบถ้วน");
+        return;
+      }
+      if (!password) {
+        showErr("กรุณาใส่รหัสผ่านก่อนบันทึกข้อมูล");
+        document.getElementById('addAdminPassword').focus();
+        return;
+      }
+      if (!validateDateString(hepB1) || !validateDateString(hepB2) || !validateDateString(hepB3) || !validateDateString(var1) || !validateDateString(var2)) {
+        showErr("รูปแบบวันที่ไม่ถูกต้อง (ต้องเป็น วว/ดด/25XX)");
+        return;
+      }
+
+      addStatus.textContent = "กำลังบันทึกข้อมูลใหม่...";
+      addStatus.classList.remove('hidden', 'text-rose-600', 'text-emerald-600');
+      addStatus.classList.add('text-amber-500');
+
+      const payload = {
+        action: 'add',
+        password: password,
+        title: title,
+        fname: fname,
+        lname: lname,
+        hn: hn,
+        pos: pos,
+        unit: unit,
+        hbsAg: hbsAg,
+        hbsAb: hbsAb,
+        hbcAb: hbcAb,
+        hepB1: hepB1,
+        hepB2: hepB2,
+        hepB3: hepB3,
+        hepB_summary: hepB_summary,
+        var1: var1,
+        var2: var2
+      };
+
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (result.status === 'success') {
+          addStatus.textContent = "เพิ่มบุคลากรสำเร็จ!";
+          addStatus.classList.remove('text-amber-500');
+          addStatus.classList.add('text-emerald-600');
+          setTimeout(() => {
+            document.getElementById('modalAddStaff').classList.add('hidden');
+            resetAddStaffForm();
+            loadData();
+          }, 1000);
+        } else {
+          showErr(result.message);
+        }
+      } catch (e) {
+        showErr("เชื่อมต่อติดขัด แต่คำสั่งถูกส่งแล้ว");
+        console.error(e);
+        setTimeout(() => {
+          document.getElementById('modalAddStaff').classList.add('hidden');
+          resetAddStaffForm();
+          loadData();
+        }, 2000);
+      }
+    };
+
+    function resetAddStaffForm() {
+      ['addTitle', 'addFname', 'addLname', 'addHN', 'addPos', 'addUnit', 'addHbsAg', 'addHbsAb', 'addHbcAb', 'addHepB1', 'addHepB2', 'addHepB3', 'addHepBSummary', 'addVar1', 'addVar2', 'addAdminPassword'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      const addStatus = document.getElementById('addSaveStatus');
+      if (addStatus) addStatus.classList.add('hidden');
+    }
+
     // --- ฟังก์ชันบันทึกข้อมูลไป Google Sheets ผ่าน API ---
     window.saveDataToSheet = async function() {
        const API_URL = "https://script.google.com/macros/s/AKfycbwkkTh-IfRdHdI6C_FFP_yGBtYT5EZRVB4PXAxIlk8Gn-gjLnfPdx0fARN2rFqsSisy/exec"; 
@@ -1219,9 +1586,26 @@
       document.getElementById('btnCloseDetailBtn').addEventListener('click', () => modalDetail.classList.add('hidden'));
 
       // Close modal on background click
-
       modalDetail.addEventListener('click', (e) => {
         if (e.target === modalDetail) modalDetail.classList.add('hidden');
+      });
+
+      // Add New Staff Modal handlers
+      const modalAddStaff = document.getElementById('modalAddStaff');
+      document.getElementById('btnAddStaff').addEventListener('click', () => {
+        resetAddStaffForm();
+        modalAddStaff.classList.remove('hidden');
+      });
+      document.getElementById('btnCloseAddStaff').addEventListener('click', () => modalAddStaff.classList.add('hidden'));
+      document.getElementById('btnCloseAddStaffBtn').addEventListener('click', () => modalAddStaff.classList.add('hidden'));
+      modalAddStaff.addEventListener('click', (e) => {
+        if (e.target === modalAddStaff) modalAddStaff.classList.add('hidden');
+      });
+
+      // ผูก Event Input Masking ให้ช่องวันที่ในฟอร์มเพิ่มบุคลากรใหม่
+      ['addHepB1', 'addHepB2', 'addHepB3', 'addVar1', 'addVar2'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', formatDateInput);
       });
 
       // --- ระบบยืนยันตัวตน (Login System) ---
