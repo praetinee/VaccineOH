@@ -29,7 +29,8 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
   <style>
-- {
+    /* กำหนดฟอนต์ Chakra Petch ทั้งหน้าเว็บโดยเว้นไอคอน Font Awesome ไว้ */
+    *:not(.fa):not(.fa-solid):not(.fa-regular):not(.fa-brands):not([class^="fa-"]):not([class*=" fa-"]) {
       font-family: 'Chakra Petch', sans-serif !important;
     }
     /* Custom scrollbar */
@@ -515,6 +516,11 @@
   </footer>
 
   <script>
+    // กำหนดฟอนต์เริ่มต้นของ Chart.js ทั้งหมดเป็น Chakra Petch
+    if (typeof Chart !== 'undefined') {
+      Chart.defaults.font.family = "'Chakra Petch', sans-serif";
+    }
+
     // State management
     let rawStaffData = [];
     let filteredStaffData = [];
