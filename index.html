@@ -510,6 +510,73 @@
     </div>
   </div>
 
+  <!-- Resign Double-Confirmation Modal -->
+  <div id="modalResignConfirm" class="fixed inset-0 z-[60] modal-backdrop hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-rose-200">
+      <div class="flex items-start justify-between pb-3 border-b border-rose-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-user-slash text-base"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-rose-800">ยืนยันสถานะเจ้าหน้าที่ลาออก</h3>
+            <p id="resignTargetInfo" class="text-[11px] text-slate-500">-</p>
+          </div>
+        </div>
+        <button onclick="closeResignConfirmModal()" class="text-slate-400 hover:text-slate-600">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- ขั้นตอนที่ 1: ถามยืนยันครั้งแรก -->
+      <div id="resignStep1" class="py-4 space-y-3 text-xs">
+        <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 space-y-1.5">
+          <p class="font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
+            ต้องการเปลี่ยนสถานะเจ้าหน้าที่ท่านนี้เป็น "ลาออก" ใช่หรือไม่?
+          </p>
+          <p class="text-[11px] text-rose-700 leading-relaxed">
+            หากดำเนินการแล้ว ระบบจะไม่นำเจ้าหน้าที่ท่านนี้มาคำนวณหรือพิจารณาการรับวัคซีนในรอบถัดไปอีก ไม่ว่าจะได้รับวัคซีนครบแล้วหรือไม่ก็ตาม
+          </p>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeResignConfirmModal()" class="px-3.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-medium">ยกเลิก</button>
+          <button onclick="goToResignStep2()" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium inline-flex items-center gap-1.5">
+            <span>ดำเนินการต่อ</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- ขั้นตอนที่ 2: ถามความแน่ใจอีกครั้งก่อนบันทึก -->
+      <div id="resignStep2" class="hidden py-4 space-y-3 text-xs">
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 space-y-1.5">
+          <p class="font-bold flex items-center gap-1.5 text-rose-700">
+            <i class="fa-solid fa-circle-question text-rose-600"></i>
+            ถามความแน่ใจอีกครั้ง!
+          </p>
+          <p class="text-[11px] leading-relaxed">
+            คุณแน่ใจหรือไม่ว่า <strong id="resignTargetNameConfirm" class="text-rose-800"></strong> ลาออกแล้วจริง ๆ และต้องการบันทึกข้อมูลลง Google Sheets ทันที?
+          </p>
+        </div>
+
+        <div class="space-y-1">
+          <label class="block text-[11px] font-medium text-slate-600">รหัสผ่านสำหรับยืนยันการบันทึก</label>
+          <input type="password" id="resignAdminPassword" placeholder="ใส่รหัสผ่านบันทึก..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500">
+          <p id="resignModalStatus" class="text-[11px] font-semibold hidden pt-1"></p>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="backToResignStep1()" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-medium">ย้อนกลับ</button>
+          <button onclick="resignStaffInSheet()" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm">
+            <i class="fa-solid fa-check"></i>
+            <span>แน่ใจ, ยืนยันลาออก</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Footer -->
   <footer class="bg-white border-t border-slate-200 py-3 text-center text-xs text-slate-500 mt-auto">
     <span>ระบบติดตามภูมิคุ้มกันและวัคซีนบุคลากรทางการแพทย์ | OccMed &amp; Infection Control Dashboard</span>
@@ -1235,28 +1302,11 @@
           <p>• <strong>หัด-คางทูม-หัดเยอรมัน (MMR):</strong> ${mmr}</p>
           <p>• <strong>บาดทะยัก-คอตีบ-ไอกรน (Tdap):</strong> ${tdap}</p>
         </div>
-
-        <!-- กล่องยืนยันการกดลาออก (ซ่อนไว้ก่อนจนกว่าจะกดปุ่มสีแดง) -->
-        <div id="resignConfirmBox" class="hidden mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 space-y-2">
-          <p class="font-bold text-xs flex items-center gap-1.5">
-            <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
-            ยืนยันการเปลี่ยนสถานะเป็น "ลาออก"?
-          </p>
-          <p class="text-[11px] text-rose-700">
-            ระบบจะบันทึกสถานะเป็นลาออก และไม่นำเจ้าหน้าที่ท่านนี้มาพิจารณาการรับวัคซีนในรอบถัดไปอีก (กรุณากรอกรหัสผ่านบันทึกด้านล่างก่อนกดยืนยัน)
-          </p>
-          <div class="flex justify-end gap-2 pt-1">
-            <button onclick="document.getElementById('resignConfirmBox').classList.add('hidden')" class="px-2.5 py-1 rounded-lg bg-white border border-rose-300 text-rose-700 hover:bg-rose-100 text-[11px] font-medium">ยกเลิก</button>
-            <button onclick="resignStaffInSheet()" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-medium inline-flex items-center gap-1">
-              <i class="fa-solid fa-check"></i>ยืนยันลาออก
-            </button>
-          </div>
-        </div>
       `;
 
       // ปรับปรุงปุ่มด้านล่าง (เพิ่มปุ่มสีแดงสำหรับเจ้าหน้าที่ลาออก)
       const resignBtnHtml = !data._isResigned
-        ? `<button onclick="document.getElementById('resignConfirmBox').classList.remove('hidden')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium inline-flex items-center gap-1" title="ไม่นำมาพิจารณาการรับวัคซีนในรอบต่อไป"><i class="fa-solid fa-user-slash"></i>ลาออก</button>`
+        ? `<button onclick="openResignConfirmModal()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium inline-flex items-center gap-1" title="ไม่นำมาพิจารณาการรับวัคซีนในรอบต่อไป"><i class="fa-solid fa-user-slash"></i>ลาออก</button>`
         : '';
 
       const footerBtn = document.querySelector('#modalDetail .pt-3.border-t.border-slate-100.text-right');
@@ -1290,17 +1340,54 @@
       document.getElementById('modalDetail').classList.remove('hidden');
     };
 
+    // --- ฟังก์ชันควบคุมหน้าต่างยืนยันการลาออก 2 ขั้นตอน ---
+    window.openResignConfirmModal = function() {
+      const data = window.currentEditingData;
+      if (!data) return;
+
+      document.getElementById('resignTargetInfo').textContent = `${data._fullName} (HN: ${data._hn})`;
+      document.getElementById('resignTargetNameConfirm').textContent = `${data._fullName} (HN: ${data._hn})`;
+
+      // ดึงรหัสผ่านที่อาจกรอกไว้แล้วจากหน้าต่างรายละเอียดมาเติมให้อัตโนมัติ
+      const existingPwd = document.getElementById('adminPassword') ? document.getElementById('adminPassword').value : '';
+      document.getElementById('resignAdminPassword').value = existingPwd;
+
+      const statusEl = document.getElementById('resignModalStatus');
+      statusEl.classList.add('hidden');
+      statusEl.textContent = '';
+
+      document.getElementById('resignStep1').classList.remove('hidden');
+      document.getElementById('resignStep2').classList.add('hidden');
+      document.getElementById('modalResignConfirm').classList.remove('hidden');
+    };
+
+    window.closeResignConfirmModal = function() {
+      document.getElementById('modalResignConfirm').classList.add('hidden');
+    };
+
+    window.goToResignStep2 = function() {
+      document.getElementById('resignStep1').classList.add('hidden');
+      document.getElementById('resignStep2').classList.remove('hidden');
+      const pwdInput = document.getElementById('resignAdminPassword');
+      if (!pwdInput.value) pwdInput.focus();
+    };
+
+    window.backToResignStep1 = function() {
+      document.getElementById('resignStep2').classList.add('hidden');
+      document.getElementById('resignStep1').classList.remove('hidden');
+    };
+
     // --- ฟังก์ชันบันทึกสถานะ "ลาออก" ไป Google Sheets ผ่าน API ---
     window.resignStaffInSheet = async function() {
       const API_URL = "https://script.google.com/macros/s/AKfycbwkkTh-IfRdHdI6C_FFP_yGBtYT5EZRVB4PXAxIlk8Gn-gjLnfPdx0fARN2rFqsSisy/exec";
-      const password = document.getElementById('adminPassword').value;
-      const saveStatus = document.getElementById('saveStatus');
+      const password = document.getElementById('resignAdminPassword').value;
+      const saveStatus = document.getElementById('resignModalStatus');
 
       if (!password) {
         saveStatus.textContent = "กรุณาใส่รหัสผ่านก่อนกดยืนยันลาออก";
         saveStatus.classList.remove('hidden', 'text-emerald-600', 'text-amber-500');
         saveStatus.classList.add('text-rose-600');
-        document.getElementById('adminPassword').focus();
+        document.getElementById('resignAdminPassword').focus();
         return;
       }
 
@@ -1325,6 +1412,7 @@
           saveStatus.classList.remove('text-amber-500');
           saveStatus.classList.add('text-emerald-600');
           setTimeout(() => {
+            closeResignConfirmModal();
             document.getElementById('modalDetail').classList.add('hidden');
             loadData();
           }, 1000);
@@ -1339,6 +1427,7 @@
         saveStatus.classList.add('text-rose-600');
         console.error(e);
         setTimeout(() => {
+          closeResignConfirmModal();
           document.getElementById('modalDetail').classList.add('hidden');
           loadData();
         }, 2000);
@@ -1606,6 +1695,12 @@
       document.getElementById('btnCloseAddStaffBtn').addEventListener('click', () => modalAddStaff.classList.add('hidden'));
       modalAddStaff.addEventListener('click', (e) => {
         if (e.target === modalAddStaff) modalAddStaff.classList.add('hidden');
+      });
+
+      // Resign Double-Confirmation Modal background click handler
+      const modalResignConfirm = document.getElementById('modalResignConfirm');
+      modalResignConfirm.addEventListener('click', (e) => {
+        if (e.target === modalResignConfirm) closeResignConfirmModal();
       });
 
       // ผูก Event Input Masking ให้ช่องวันที่ในฟอร์มเพิ่มบุคลากรใหม่
